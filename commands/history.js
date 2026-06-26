@@ -32,7 +32,8 @@ module.exports = {
 
     const bannerMap = {};
     for (const b of db.getAllBanners(gameId)) {
-      bannerMap[b.pool_name] = b.featured_item;
+      const items = b.featured_item.split(',').map(s => s.trim()).filter(Boolean);
+      bannerMap[b.pool_name] = items.length === 1 ? items[0] : items;
     }
 
     const embeds = game.format.buildHistoryEmbed(allPulls, bannerMap, interaction.user.id);
