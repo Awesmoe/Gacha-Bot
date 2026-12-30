@@ -12,3 +12,7 @@ CLAUDE.md
 nikki_lifetime_dump.json
 nikki-bookinfo-*.json
 scripts/nikki-bookinfo-*.json
+
+# Any database, including dated backups of gacha.db
+*.db
+*.db.*

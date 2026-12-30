@@ -181,10 +181,24 @@ async function fetchLifetimeEvents(cookie) {
       for (const it of items) {
         if (!it || typeof it !== 'object') continue;
         const rarity = parseInt(it.rarity, 10);
-        if (rarity !== 4 && rarity !== 5) continue;
-        const pulls_to_obtain = rarity === 5
-          ? (it.times_from_last_five_stars ?? 0) + 1
-          : (it.times_from_last_four_stars ?? 0) + 1;
+        // RARITY TIERS ARE AN EXPLICIT WHITELIST: a new tier is silently dropped
+        // until it's added here. That already happened once:
+        // 8 = Star Crown (3.0+, first seen on "Stars, Once More", 2026-11-26). Pearpal
+        // reports it as rarity 8 (catalog `level` is 8 too). Before 2026-12-05 this
+        // filter only allowed 4/5, so crown pieces were dropped and /history showed
+        // "0/12". Per the in-game probability page, a crown banner is a 5★ banner
+        // with crown in the 5★ slot (1.5% base, guaranteed within 20). The event
+        // carries its OWN pity field, `times_from_last_star_crown` (verified on a
+        // real event: crown events have times_from_last_five_stars = 0). /stats'
+        // pity averages still only read 4/5, so crown doesn't mix into the 5★ average.
+        // If 6 or 7 ever show up in the game, expect the same pattern: a new rarity
+        // number plus a new `times_from_last_*` field. Check a raw event first.
+        if (rarity !== 4 && rarity !== 5 && rarity !== 8) continue;
+        const pulls_to_obtain = rarity === 4
+          ? (it.times_from_last_four_stars ?? 0) + 1
+          : rarity === 8
+            ? (it.times_from_last_star_crown ?? 0) + 1
+            : (it.times_from_last_five_stars ?? 0) + 1;
         // Each event carries its own card_pool_id; the outer key (gacha_list)
         // is a category name, not a banner id.
         const bannerId = it.card_pool_id != null
@@ -199,6 +213,31 @@ async function fetchLifetimeEvents(cookie) {
           source,
         });
       }
+    }
+  }
+
+  // Star Crown "Deep-Sea Treasure Box" pieces (3.0+). During crown summons the game
+  // sometimes hands out a box with an extra outfit piece. Those pieces are NOT in
+  // gacha_list; Pearpal lists them separately in info_from_self.cloth_random_box_list
+  // (found 2026-12-05 with a one-off raw dump), e.g.
+  //   { box_item_id, card_pool_id: "83", reward_item_id: "2020760529",
+  //     reward_rarity: 8, suit_round: 0, suit_piece_index: 4 }
+  // They count toward OWNERSHIP (/history x/12, 🎨, /stats Completed) but are not
+  // pulls, so they're stored with source 'box', pool_cnt -1, pulls_to_obtain 0 and
+  // format.js keeps them out of pity/piece stats. No rarity whitelist here on
+  // purpose: ownership counting is harmless for any tier.
+  const boxList = json?.info_from_self?.cloth_random_box_list;
+  if (Array.isArray(boxList)) {
+    for (const b of boxList) {
+      if (!b || b.reward_item_id == null || b.card_pool_id == null) continue;
+      events.push({
+        banner_id: String(b.card_pool_id),
+        pool_cnt: -1,
+        item_id: String(b.reward_item_id),
+        rarity: parseInt(b.reward_rarity, 10) || 0,
+        pulls_to_obtain: 0,
+        source: 'box',
+      });
     }
   }
 

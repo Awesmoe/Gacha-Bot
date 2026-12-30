@@ -34,6 +34,16 @@ function getFeaturedLightConesForPull(pull) {
     || featuredForPullOnSchedule(pull, db.getSchedule('starrail', 'lightcone'));
 }
 
+function getFeaturedCollabCharactersForPull(pull) {
+  return getFeaturedFromGachaId(pull, 'collabCharacter')
+    || featuredForPullOnSchedule(pull, db.getSchedule('starrail', 'collabCharacter'));
+}
+
+function getFeaturedCollabLightConesForPull(pull) {
+  return getFeaturedFromGachaId(pull, 'collabLightcone')
+    || featuredForPullOnSchedule(pull, db.getSchedule('starrail', 'collabLightcone'));
+}
+
 function buildStatsEmbed(allPulls, bannerMap, discordId) {
   const grouped = groupPullsByType(allPulls, config);
 
@@ -65,6 +75,16 @@ function buildStatsEmbed(allPulls, bannerMap, discordId) {
 
     if (key === 'lightcone') {
       analysisOpts.getFeatured = getFeaturedLightConesForPull;
+      analysisOpts.guaranteesAfterLoss = bt.guaranteesAfterLoss;
+    }
+
+    if (key === 'collabCharacter') {
+      analysisOpts.getFeatured = getFeaturedCollabCharactersForPull;
+      analysisOpts.guaranteesAfterLoss = bt.guaranteesAfterLoss;
+    }
+
+    if (key === 'collabLightcone') {
+      analysisOpts.getFeatured = getFeaturedCollabLightConesForPull;
       analysisOpts.guaranteesAfterLoss = bt.guaranteesAfterLoss;
     }
 
@@ -113,6 +133,16 @@ function buildHistoryEmbed(allPulls, bannerMap) {
 
     if (key === 'lightcone') {
       analysisOpts.getFeatured = getFeaturedLightConesForPull;
+      analysisOpts.guaranteesAfterLoss = bt.guaranteesAfterLoss;
+    }
+
+    if (key === 'collabCharacter') {
+      analysisOpts.getFeatured = getFeaturedCollabCharactersForPull;
+      analysisOpts.guaranteesAfterLoss = bt.guaranteesAfterLoss;
+    }
+
+    if (key === 'collabLightcone') {
+      analysisOpts.getFeatured = getFeaturedCollabLightConesForPull;
       analysisOpts.guaranteesAfterLoss = bt.guaranteesAfterLoss;
     }
 

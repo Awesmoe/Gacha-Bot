@@ -129,7 +129,9 @@ function applyCapAtTwo(events) {
 }
 
 function computeCategoryStatsFromLifetime(events) {
-  const realPulls = applyCapAtTwo(events);
+  // Treasure-box pieces (source 'box') are owned but never pulled, so they stay
+  // out of pity averages and piece counts. See api.js cloth_random_box_list.
+  const realPulls = applyCapAtTwo(events.filter(e => e.source !== 'box'));
   const acc = { 5: { sum: 0, count: 0 }, 4: { sum: 0, count: 0 } };
   for (const e of realPulls) {
     if (e.rarity === 5 || e.rarity === 4) {

@@ -1,6 +1,6 @@
 const db = require('../../lib/db');
 
-const GACHA_TYPE_TO_BANNER_TYPE = { '11': 'character', '12': 'lightcone' };
+const GACHA_TYPE_TO_BANNER_TYPE = { '11': 'character', '12': 'lightcone', '21': 'collabCharacter', '22': 'collabLightcone' };
 
 function getFeaturedForTime(time, schedule) {
   const utcPlus8 = new Date(new Date(time).getTime() + 8 * 3600000);
@@ -9,7 +9,7 @@ function getFeaturedForTime(time, schedule) {
 
   for (const banner of schedule) {
     if (!banner.end) continue;
-    if (pullDate >= banner.start && pullDate < banner.end) {
+    if (pullDate >= banner.start && pullDate <= banner.end) {
       for (const item of banner.featured) featured.add(item);
     }
   }

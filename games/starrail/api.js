@@ -2,6 +2,16 @@ const config = require('./config');
 
 // Global server endpoint. CN would use a different base URL.
 const API_BASE = 'https://public-operation-hkrpg-sg.hoyoverse.com/common/hkrpg_gacha_record/api/getGachaLog';
+
+// Collaboration Warp (gacha_type 21/22) does NOT live on the regular getGachaLog
+// endpoint -- confirmed live 2026-07-25 (see project_gachabot_hsr_collab_tracking
+// memory): querying gacha_type=21/22 against API_BASE returns a clean retcode:0
+// empty list, no error, just genuinely no data there. The real data lives on a
+// separate endpoint, getLdGachaLog, under a differently-prefixed path (no "hkrpg_"
+// in the base segment) -- found in the open-source star-rail-warp-export tool's
+// fetch logic and verified against a real account's actual Rin Tohsaka pull.
+const COLLAB_API_BASE = 'https://public-operation-hkrpg-sg.hoyoverse.com/common/gacha_record/api/getLdGachaLog';
+const COLLAB_GACHA_TYPES = new Set(['21', '22']);
 const DELAY = 300; // ms between requests — HoYoverse is stricter about rate limiting
 
 function sleep(ms) {
@@ -11,15 +21,16 @@ function sleep(ms) {
 /**
  * Fetch warp records for a specific gacha_type.
  * @param {string} authkey - URL-encoded authkey from game cache
- * @param {string} gachaType - '1', '2', '11', or '12'
+ * @param {string} gachaType - '1', '2', '11', '12', '21', or '22'
  * @returns {Array} all records for this gacha type
  */
 async function fetchGachaType(authkey, gachaType) {
   const records = [];
   let endId = '0';
+  const base = COLLAB_GACHA_TYPES.has(gachaType) ? COLLAB_API_BASE : API_BASE;
 
   while (true) {
-    const url = `${API_BASE}?authkey_ver=1&sign_type=2&auth_appid=webview_gacha` +
+    const url = `${base}?authkey_ver=1&sign_type=2&auth_appid=webview_gacha` +
       `&lang=en&game_biz=hkrpg_global&authkey=${authkey}&gacha_type=${gachaType}&page=1&size=20&end_id=${endId}`;
 
     console.log(`[HSR API] gacha_type=${gachaType} end_id=${endId} records_so_far=${records.length}`);
